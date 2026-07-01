@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hoàng Chess Analysis Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">♟</div>
+    <div>
+      <div class="logo-title">HOÀNG ENGINE</div>
+      <div class="logo-sub">Chess Analysis System v3.0</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot" id="engineStatus"></div>
+    <span class="status-label" id="engineLabel">Đang tải engine...</span>
+  </div>
+</header>
+
+<main class="app">
+
+  <section class="left-panel">
+
+    <div class="input-mode-tabs">
+      <button class="mode-tab active" id="tabPgn" type="button">📋 Dán PGN</button>
+      <button class="mode-tab" id="tabChesscom" type="button">♞ Chess.com</button>
+    </div>
+
+    <div class="pgn-card" id="pgnCard">
+      <div class="card-label">DÁN PGN VÀO ĐÂY</div>
+      <textarea id="pgnInput" placeholder="[Event &quot;Rated Blitz game&quot;]&#10;[White &quot;Magnus&quot;]&#10;[Black &quot;Hikaru&quot;]&#10;...&#10;&#10;1. e4 e5 2. Nf3 Nc6 ..." spellcheck="false"></textarea>
+      <button class="analyze-btn" id="analyzeBtn" disabled>
+        <span id="btnText">⚡ PHÂN TÍCH VÁN ĐẤU</span>
+        <div class="btn-progress" id="btnProgress"></div>
+      </button>
+    </div>
+
+    <div class="cc-card hidden" id="ccCard">
+      <div class="card-label">TRA CỨU VÁN ĐẤU CHESS.COM</div>
+      <div class="cc-search-row">
+        <input type="text" id="ccUsernameInput" placeholder="Nhập tên người dùng Chess.com..." spellcheck="false">
+        <button class="cc-search-btn" id="ccSearchBtn">Tìm</button>
+      </div>
+      <div class="cc-status" id="ccStatus"></div>
+      <div class="cc-games-list" id="ccGamesList"></div>
+      <button class="cc-loadmore-btn hidden" id="ccLoadMoreBtn">↓ Tải thêm ván đấu cũ hơn</button>
+    </div>
+
+    <div class="game-info hidden" id="gameInfo">
+      <div class="player-row">
+        <div class="player-block white-player">
+          <img class="player-piece-icon" src="chess/wk.png" alt="">
+          <div>
+            <div class="player-name" id="whiteName">—</div>
+            <div class="player-elo" id="whiteElo">—</div>
+          </div>
+        </div>
+        <div class="vs-label">VS</div>
+        <div class="player-block black-player">
+          <div style="text-align:right">
+            <div class="player-name" id="blackName">—</div>
+            <div class="player-elo" id="blackElo">—</div>
+          </div>
+          <img class="player-piece-icon" src="chess/bk.png" alt="">
+        </div>
+      </div>
+    </div>
+
+    <div class="board-area hidden" id="boardArea">
+      <div class="eval-bar-wrap">
+        <div class="eval-bar-track">
+          <div class="eval-bar-fill" id="evalBarFill"></div>
+          <div class="eval-bar-label-w" id="evalLabelW">0.0</div>
+          <div class="eval-bar-label-b" id="evalLabelB"></div>
+        </div>
+      </div>
+
+      <div class="board-col">
+        <div class="board-wrap" id="boardWrap">
+          <img class="board-bg" id="boardBg" src="chess/board.png" alt="">
+          <div class="coord-files" id="coordFiles"></div>
+          <div class="coord-ranks" id="coordRanks"></div>
+          <div class="pieces-layer" id="piecesLayer"></div>
+          <div class="score-tag hidden" id="scoreTag">+0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="navigator hidden" id="navigator">
+      <button class="nav-btn" id="navFirst" title="Đầu">⏮</button>
+      <button class="nav-btn" id="navPrev" title="Lùi">◀</button>
+      <button class="nav-btn nav-play" id="navPlay" title="Tự động phát">▶</button>
+      <span class="nav-move-label" id="navLabel">—</span>
+      <button class="nav-btn" id="navNext" title="Tiến">▶</button>
+      <button class="nav-btn" id="navLast" title="Cuối">⏭</button>
+    </div>
+
+  </section>
+
+  <section class="right-panel">
+
+    <div class="analysis-progress hidden" id="analysisProgress">
+      <div class="progress-header">
+        <span class="progress-title">ĐANG PHÂN TÍCH</span>
+        <span class="progress-count" id="progressCount">0 / 0</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-move" id="progressMove">Chuẩn bị...</div>
+    </div>
+
+    <div class="stats-panel hidden" id="statsPanel">
+      <div class="eval-sparkline-wrap">
+        <canvas id="evalSparkline" class="eval-sparkline"></canvas>
+      </div>
+      <div class="stats-columns">
+        <div class="stats-side" id="statsWhite"></div>
+        <div class="stats-divider"></div>
+        <div class="stats-side" id="statsBlack"></div>
+      </div>
+      <div class="stats-full-table" id="statsFullTable"></div>
+    </div>
+
+    <div class="move-list-wrap hidden" id="moveListWrap">
+      <div class="move-list-header">DANH SÁCH NƯỚC ĐI</div>
+      <div class="move-list" id="moveList"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
